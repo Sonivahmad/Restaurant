@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Gourmet Grub Hub — Premium Pizza & Burgers</title>
+  <meta name="description" content="Handcrafted pizzas and gourmet burgers made fresh daily." />
+
+  <!-- GSAP Core + Pro Plugins -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Observer.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;600;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-dark: #dc2626;
+      --card: rgba(255,255,255,0.05);
+      --glass: rgba(255,255,255,0.08);
+      --radius: 28px;
+      --transition: all 0.6s cubic-bezier(0.16,1,0.3,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    /* Prevent mobile browsers from auto-scaling text in odd cases */
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+    img { max-width: 100%; display: block; border-radius: 20px; }
+
+    /* Utility classes (small subset to replace leftover tailwind class names) */
+    .text-5xl { font-size: clamp(1.8rem, 6vw, 3.6rem); }
+    .text-3xl { font-size: clamp(1.25rem, 3.6vw, 2rem); }
+    .text-2xl { font-size: clamp(1rem, 2.5vw, 1.25rem); }
+    .text-center { text-align: center; }
+    .mb-8 { margin-bottom: 2rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .max-w-4xl { max-width: 64rem; margin-left:auto; margin-right:auto; }
+
+    .wrap { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    header {
+      position: fixed;
+      top: 14px;
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 1000;
+      pointer-events: none;
+    }
+    .nav-inner {
+      pointer-events: auto;
+      background: var(--glass);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius);
+      padding: 18px 36px;
+      margin: 0 auto;
+      max-width: 1300px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 20px 80px rgba(0,0,0,0.6);
+      transition: var(--transition);
+    }
+    .nav-inner.scrolled {
+      padding: 12px 30px;
+      border-radius: 20px;
+      transform: scale(0.96);
+    }
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.4rem, 3.2vw, 2.8rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-links a {
+      color: var(--muted);
+      font-weight: 600;
+      margin: 0 20px;
+      text-decoration: none;
+      position: relative;
+      transition: var(--transition);
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -10px; left: 0; width: 0; height: 3px;
+      background: var(--accent); transition: width 0.5s ease;
+    }
+    .nav-links a:hover, .nav-links a.active { color: #fff; }
+    .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+    .cart-btn {
+      background: var(--accent);
+      color: white;
+      padding: 14px 28px;
+      border-radius: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 15px 40px rgba(239,68,68,0.4);
+      transition: var(--transition);
+    }
+    .cart-btn:hover { background: var(--accent-dark); transform: translateY(-6px); }
+
+    /* Mobile-first hero & sections */
+    section { padding: clamp(60px, 10vh, 180px) 0; position: relative; }
+    .hero { display: grid; grid-template-columns: 1fr; align-items: center; gap: 48px; }
+    .split-title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      line-height: 0.95;
+      text-align: center;
+      letter-spacing: -0.02em;
+      font-size: clamp(2.4rem, 9vw, 5.6rem);
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.2rem, 9vw, 8rem);
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 48px;
+      line-height: 0.95;
+    }
+    .subtitle {
+      font-size: 1.4rem;
+      color: var(--muted);
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 80px;
+    }
+
+    /* Grid & Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: clamp(20px, 4vw, 48px);
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+      transition: var(--transition);
+      backdrop-filter: blur(12px);
+    }
+    .card:hover {
+      transform: translateY(-24px) scale(1.03);
+      box-shadow: 0 50px 120px rgba(0,0,0,0.5);
+    }
+    .card img { transition: transform 1.2s ease; width:100%; height:280px; object-fit:cover; border-radius: 12px 12px 0 0; }
+    .card:hover img { transform: scale(1.12); }
+    .card-content { padding: clamp(18px, 3vw, 36px); }
+    .card h3 { font-family: 'Playfair Display', serif; font-size: 2.2rem; margin-bottom: 16px; }
+    .price { font-size: 1.8rem; font-weight: 800; color: var(--accent); margin: 20px 0; }
+
+    .btn-add {
+      background: var(--accent);
+      color: white;
+      padding: 16px 32px;
+      border-radius: 18px;
+      font-weight: 700;
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-add:hover { background: var(--accent-dark); transform: translateY(-4px); }
+
+    /* Footer */
+    footer {
+      background: #000;
+      padding: 120px 0 80px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* Desktop and tablet */
+    @media (min-width: 1025px) {
+      .hero { grid-template-columns: 1fr 1fr; padding-top: 120px; }
+      .hero img.floating { justify-self: end; max-width: 520px; }
+      .nav-links { display: flex; align-items: center; gap: 12px; }
+      .menu-toggle { display: none; }
+    }
+
+    /* Mobile / tablet */
+    @media (max-width: 1024px) {
+      header { top: 14px; left: 50%; transform: translateX(-50%); }
+      .nav-inner { padding: 12px 16px; border-radius: 18px; }
+      .brand { font-size: 1.5rem; }
+      .nav-links { display: none; position: absolute; top: calc(100% + 12px); right: 16px; left: 16px; background: rgba(10,10,15,0.92); border-radius: 18px; padding: 12px; flex-direction: column; gap: 10px; border: 1px solid rgba(255,255,255,0.06); box-shadow: 0 30px 90px rgba(0,0,0,0.6); }
+      .nav-inner.open .nav-links { display: flex; }
+      .menu-toggle { display: inline-flex; background: transparent; border: none; color: var(--text); font-size: 1.45rem; padding: 8px; align-items:center; justify-content:center; cursor: pointer; }
+      .cart-btn { padding: 10px 14px; font-size: 0.95rem; }
+      .hero { grid-template-columns: 1fr; text-align: center; padding-top: 80px; }
+      .hero img.floating { width: min(92%, 460px); margin: 0 auto; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      section { padding: clamp(48px, 12vh, 120px) 0; }
+      .section-title { font-size: clamp(2.6rem, 12vw, 5rem); }
+      .card h3 { font-size: 1.6rem; }
+      .card img { height: 200px; }
+      .btn-add { padding: 12px 18px; font-size: 1rem; }
+      .hero-order { font-size: clamp(1rem, 3vw, 1.4rem); padding: 12px 22px; }
+      /* iOS Safari sometimes zooms when interactive controls are small — ensure buttons are readable */
+      .menu-toggle, .cart-btn, .wh-btn { font-size: 16px; }
+    }
+
+    /* larger variant for hero CTA */
+    .hero-order { font-weight: 800; font-size: clamp(1rem, 2.6vw, 1.35rem); padding: 12px 28px; border-radius: 14px; }
+
+    /* WhatsApp floating button */
+    #whatsapp-fab { position: fixed; right: 18px; bottom: 18px; z-index: 1500; }
+    .wh-btn { background: linear-gradient(180deg,#25D366,#1DA851); border: none; color: #fff; width: 56px; height: 56px; border-radius: 999px; display: inline-flex; align-items:center; justify-content:center; box-shadow: 0 12px 30px rgba(37,211,102,0.16); cursor: pointer; padding: 6px; }
+    #wh-cart-count { position: absolute; right: -6px; top: -6px; background: #ef4444; color: #fff; font-size: 12px; width: 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items:center; justify-content:center; font-weight:700; box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
+    @media (max-width: 640px) { #whatsapp-fab { right: 12px; bottom: 12px; } }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-inner wrap" role="navigation" aria-label="Primary">
+      <div class="brand">Grub<span style="color:var(--accent)">Hub</span></div>
+      <button id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="primary-nav" title="Toggle menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg>
+      </button>
+      <nav id="primary-nav" class="nav-links" aria-label="Main navigation">
+        <a href="#home" class="active">Home</a>
+        <a href="#pizza">Pizza</a>
+        <a href="#burgers">Burgers</a>
+        <a href="#sides">Sides</a>
+          <a href="menu.html">Menu</a>
+        <a href="#drinks">Drinks</a>
+        <a href="#specials">Specials</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="cart-btn" id="cart-btn" aria-label="Cart">
+        <i data-lucide="shopping-bag"></i>
+        <span id="cart-count">0</span> items
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- 1. Hero -->
+    <section id="home" class="hero">
+      <div>
+        <h1 class="split-title">Gourmet<br><strong style="color:var(--accent)">Comfort</strong><br>Redefined</h1>
+        <p class="subtitle">Hand-stretched dough. Grass-fed beef. Made fresh daily. This isn't fast food — this is food worth slowing down for.</p>
+        <button class="btn-add hero-order" onclick="navigate('#pizza')">
+          Order Now <i data-lucide="flame" class="inline"></i>
+        </button>
+      </div>
+      <img src="pexels-fariphotography-905847.jpg" alt="Gourmet Pizza" class="floating" loading="lazy" width="1200">
+    </section>
+
+    <!-- 2. Pizza Menu -->
+    <section id="pizza">
+      <h2 class="section-title split-title">Pizza<br>Masterpieces</h2>
+      <p class="subtitle">Wood-fired perfection in every slice</p>
+      <div class="grid">
+        <div class="card reveal"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1000" alt="Margherita pizza with basil and cheese" loading="lazy">
+          <div class="card-content"><h3>Margherita Royale</h3><p>San Marzano, buffalo mozzarella, fresh basil</p><div class="price">$22</div><button class="btn-add" onclick="addToCart('Margherita Royale', 22)">Add to Cart</button></div>
+        </div>
+        <!-- More pizza cards -->
+      </div>
+    </section>
+
+    <!-- 3. Burgers -->
+    <section id="burgers">
+      <h2 class="section-title split-title">Smash<br>Burgers</h2>
+      <p class="subtitle">Juicy. Crispy edges. Pure bliss.</p>
+      <div class="grid">
+        <div class="card reveal"><img src="https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=1000" alt="Double smash burger with melty cheese" loading="lazy">
+          <div class="card-content"><h3>Double Smash Classic</h3><p>Two patties, American cheese, house sauce</p><div class="price">$16</div><button class="btn-add" onclick="addToCart('Double Smash', 16)">Add to Cart</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Sides -->
+    <section id="sides">
+      <h2 class="section-title split-title">Epic<br>Sides</h2>
+      <div class="grid">
+        <div class="card reveal"><img src="pexels-fariphotography-905847.jpg" alt="Truffle parmesan fries plated" loading="lazy">
+          <div class="card-content"><h3>Truffle Parmesan Fries</h3><div class="price">$9</div><button class="btn-add" onclick="addToCart('Truffle Fries', 9)">Add</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Desserts -->
+    <section id="desserts">
+      <h2 class="section-title split-title">Sweet<br>Endings</h2>
+      <div class="grid">
+        <div class="card reveal"><img src="pexels-janetrangdoan-1132047.jpg" alt="Nutella calzone dessert" loading="lazy">
+          <div class="card-content"><h3>Nutella Calzone</h3><div class="price">$12</div><button class="btn-add" onclick="addToCart('Nutella Calzone', 12)">Add</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Drinks -->
+    <section id="drinks">
+      <h2 class="section-title split-title">Craft<br>Drinks</h2>
+      <div class="grid">
+        <div class="card reveal"><img src="pexels-valeriya-1199957.jpg" alt="House lemonade in a glass" loading="lazy">
+          <div class="card-content"><h3>House Lemonade</h3><div class="price">$5</div><button class="btn-add" onclick="addToCart('Lemonade', 5)">Add</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Specials -->
+    <section id="specials">
+      <h2 class="section-title split-title">Daily<br>Specials</h2>
+      <div class="grid">
+        <div class="card reveal special"><div class="card-content text-center">
+          <h3>Family Feast Combo</h3><p>2 Large Pizzas + Wings + 2L Soda</p><div class="price text-5xl">$59</div><button class="btn-add" onclick="addToCart('Family Feast', 59)">Order Combo</button>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- 8. About -->
+    <section id="about">
+      <h2 class="section-title split-title">Our<br>Story</h2>
+      <p class="subtitle text-center max-w-4xl">Born from a passion for real food. We make everything from scratch — dough, sauces, patties. No shortcuts. Just flavor.</p>
+    </section>
+
+    <!-- 9. Contact -->
+    <section id="contact">
+      <h2 class="section-title split-title">Visit<br>Us</h2>
+      <div class="text-center">
+        <p class="text-3xl mb-8">123 Flavor Street, Foodie City</p>
+        <p class="text-2xl" style="color:var(--muted)">Open Daily • 11AM – 11PM</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="brand text-5xl mb-4">GrubHub</div>
+      <p>© 2025 Gourmet Grub Hub • Made with Fire & Love</p>
+    </div>
+  </footer>
+
+  <!-- WhatsApp Floating Button -->
+  <div id="whatsapp-fab" aria-hidden="false" title="Chat / Send order on WhatsApp">
+    <button id="whatsapp-btn" aria-label="Open WhatsApp" class="wh-btn">
+      <!-- WhatsApp SVG -->
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 11.5a9.5 9.5 0 1 0-2.6 6.2L21 21l-2.8-7.9A9.4 9.4 0 0 0 21 11.5z" fill="#25D366"></path><path d="M17 14c-.3 0-.6 0-.9-.1-.3 0-.6-.1-.9-.2-.2-.1-.4-.2-.6-.3-.2-.1-.3-.2-.5-.3-.2-.1-.3-.2-.5-.3-.1 0-.2 0-.3 0-.2 0-.4.1-.6.2-.5.2-1.2.5-2.1.5-.6 0-1.2-.1-1.7-.3-.4-.1-.8-.3-1.1-.5-.2-.1-.5-.3-.7-.4-.1-.1-.2-.2-.1-.4.1-.3.3-.6.5-.8.2-.2.4-.4.7-.6.2-.1.4-.2.6-.3.3-.1.5-.1.7-.1.2 0 .4 0 .6.1.2.1.5.2.7.3.1.1.2.2.3.3.2.1.3.2.4.2.2.1.3.1.5 0 .5-.1 1.2-.3 1.6-.4.3-.1.6-.2.8-.3.3-.1.5-.3.7-.5.2-.2.3-.4.5-.7.1-.2.2-.4.2-.7 0-.1 0-.2 0-.3-.1-.5-.2-1-.4-1.4-.2-.5-.6-.9-1-1.2C12.8 6.7 11.9 6.5 11 6.5c-.9 0-1.9.2-2.9.6-1 .4-1.9 1-2.6 1.7S4.1 10.7 3.5 11.7c-.6 1-1 2.2-.9 3.4.1 1.5.7 3 1.7 4 .9.9 2 1.6 3.3 2 1.1.4 2.3.6 3.5.5 1-.1 2-.5 2.8-1.1.7-.6 1.3-1.3 1.7-2.1.4-.8.6-1.7.6-2.6 0-.1 0-.2 0-.3 0-.3-.1-.5-.1-.8 0-.3.1-.4.1-.6 0-.2-.1-.4-.2-.5-.1-.2-.2-.3-.4-.4z" fill="#fff"></path></svg>
+      <span id="wh-cart-count" aria-hidden="true">0</span>
+    </button>
+  </div>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, SplitText, Observer);
+    lucide.createIcons();
+
+    // Split Text on All Titles
+    document.querySelectorAll(".split-title").forEach(title => {
+      const split = new SplitText(title, { type: "chars,words,lines" });
+      gsap.from(split.chars, {
+        opacity: 0, y: 120, rotationX: -100, stagger: 0.03, duration: 1.6,
+        ease: "back.out(1.7)",
+        scrollTrigger: { trigger: title, start: "top 80%", toggleActions: "play reverse play reverse" }
+      });
+    });
+
+    // Card Reveals
+    gsap.utils.toArray(".reveal").forEach(card => {
+      gsap.from(card, {
+        y: 300, opacity: 0, rotation: -15, duration: 1.8, ease: "power4.out",
+        scrollTrigger: { trigger: card, start: "top 90%", toggleActions: "play reverse play reverse" }
+      });
+    });
+
+    // Floating Hero Image
+    gsap.to(".floating", { y: 30, rotation: 3, duration: 8, repeat: -1, yoyo: true, ease: "sine.inOut" });
+
+    // Active Nav
+    const links = document.querySelectorAll(".nav-links a");
+    ScrollTrigger.create({
+      onUpdate: self => {
+        document.querySelector(".nav-inner").classList.toggle("scrolled", self.progress > 0.1);
+      }
+    });
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          links.forEach(l => l.classList.toggle("active", l.getAttribute("href") === `#${entry.target.id}`));
+        }
+      });
+    }, { threshold: 0.4 });
+
+    document.querySelectorAll("section[id]").forEach(sec => observer.observe(sec));
+
+    // Smooth Scroll
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener("click", e => {
+        e.preventDefault();
+        gsap.to(window, { scrollTo: a.getAttribute("href"), duration: 1.8, ease: "power4.inOut" });
+      });
+    });
+
+    // Mobile menu toggle (keeps GSAP hooks intact)
+    const menuToggle = document.getElementById('menu-toggle');
+    const navInner = document.querySelector('.nav-inner');
+    const primaryNav = document.getElementById('primary-nav');
+    if (menuToggle) {
+      menuToggle.addEventListener('click', () => {
+        const isOpen = navInner.classList.toggle('open');
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
+        // keep focus visible for keyboard users
+        if (isOpen) primaryNav.querySelector('a')?.focus();
+      });
+
+      // Close mobile nav when a link is clicked
+      primaryNav.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => {
+          if (navInner.classList.contains('open')) {
+            navInner.classList.remove('open');
+            menuToggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      });
+
+      // Make sure menu closes on resize to desktop
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 1024 && navInner.classList.contains('open')) {
+          navInner.classList.remove('open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    // Cart (persistent across pages)
+    const STORAGE_KEY = 'gg_cart_v1';
+    let cart = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); // { 'Margherita Royale': { price: 22, qty: 2 } }
+    const updateCartUI = () => {
+      const count = Object.values(cart).reduce((s, i) => s + i.qty, 0);
+      document.getElementById("cart-count").textContent = count;
+      document.getElementById("wh-cart-count").textContent = count;
+      gsap.to("#cart-count", { scale: 1.6, duration: 0.25, yoyo: true, repeat: 1 });
+      gsap.to("#wh-cart-count", { scale: 1.6, duration: 0.25, yoyo: true, repeat: 1 });
+    };
+
+    function syncCart() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+    }
+
+    window.addToCart = (name, price) => {
+      if (!cart[name]) cart[name] = { price: price, qty: 0 };
+      cart[name].qty += 1;
+      syncCart();
+      updateCartUI();
+    };
+
+    // Keep header / other tabs in sync
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        try { cart = JSON.parse(e.newValue || '{}'); } catch { cart = {}; }
+        updateCartUI();
+      }
+    });
+
+    // Build a WhatsApp-friendly order message from cart
+    const buildWhatsAppMessage = () => {
+      const items = Object.entries(cart);
+      if (items.length === 0) return `Hi! I'd like to place an order.`;
+      let total = 0;
+      let lines = ["Hi! I'd like to place an order:"];
+      items.forEach(([name, info]) => {
+        const line = `- ${info.qty} x ${name} — $${(info.price * info.qty).toFixed(2)}`;
+        lines.push(line);
+        total += info.price * info.qty;
+      });
+      lines.push(`Total: $${total.toFixed(2)}`);
+      lines.push('Pickup / Delivery: (please write your preference)');
+      lines.push('Address / Details: (enter delivery address if needed)');
+      return lines.join('\n');
+    };
+
+    // WhatsApp integration
+    const businessNumber = ''; // optionally set to your number in international format, e.g. '15551234567'
+    const openWhatsApp = () => {
+      const message = encodeURIComponent(buildWhatsAppMessage());
+      let url;
+      if (businessNumber) url = `https://wa.me/${businessNumber}?text=${message}`;
+      else url = `https://wa.me/?text=${message}`; // generic wa.me chat
+      window.open(url, '_blank');
+    };
+
+    // Attach WhatsApp button handler
+    const whBtn = document.getElementById('whatsapp-btn');
+    if (whBtn) {
+      whBtn.addEventListener('click', openWhatsApp);
+    }
+
+    // ensure UI reads persisted data when page loads
+    updateCartUI();
+
+    window.navigate = (hash) => {
+      gsap.to(window, { scrollTo: hash, duration: 1.8, ease: "power4.inOut" });
+    };
+  </script>
+</body>
+</html>
